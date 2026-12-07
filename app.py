@@ -49,12 +49,33 @@ if "aff_idx" not in st.session_state:
     st.session_state.aff_idx = 0
 if "last_idx" not in st.session_state:
     st.session_state.last_idx = None
-if "inp_height" not in st.session_state:
-    st.session_state.inp_height = 170
-if "inp_weight" not in st.session_state:
-    st.session_state.inp_weight = 70
-if "inp_target" not in st.session_state:
-    st.session_state.inp_target = 65
+def _init_synced_param(base_key: str, default_val: int):
+    if base_key not in st.session_state:
+        st.session_state[base_key] = default_val
+    num_key = f"{base_key}_num"
+    sld_key = f"{base_key}_sld"
+    if num_key not in st.session_state:
+        st.session_state[num_key] = int(st.session_state[base_key])
+    if sld_key not in st.session_state:
+        st.session_state[sld_key] = int(st.session_state[base_key])
+
+
+def _sync_from_num(base_key: str):
+    val = int(st.session_state[f"{base_key}_num"])
+    st.session_state[base_key] = val
+    st.session_state[f"{base_key}_sld"] = val
+
+
+def _sync_from_sld(base_key: str):
+    val = int(st.session_state[f"{base_key}_sld"])
+    st.session_state[base_key] = val
+    st.session_state[f"{base_key}_num"] = val
+
+
+_init_synced_param("inp_height", 170)
+_init_synced_param("inp_weight", 70)
+_init_synced_param("inp_target", 65)
+_init_synced_param("cal_age", 22)
 
 # Tema tunggal: Obsidian Precision Dark UI (WCAG AA >= 5.17:1 di seluruh permukaan)
 BG_APP       = "#090A0D"
@@ -370,23 +391,67 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup
 }
 section[data-testid="stSidebar"] div[data-testid="stRadio"] div[data-testid="stWidgetLabel"] { margin-bottom: 8px !important; }
 
-/* Baris slider seragam: sentence case + nilai chip datar */
-.ctrl-row {
-    border-top: none !important;
-    margin-top: 18px !important;
-    padding-top: 0 !important;
-    margin-bottom: 4px;
+/* Baris slider + input numerik manual seragam (desktop & mobile) */
+.ctrl-lbl-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1.3;
+}
+.ctrl-lbl { font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: #C3CAD9 !important; }
+.ctrl-unit-tag { font-size: 11.5px !important; font-weight: 500 !important; color: #8A92A3 !important; }
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-top: 14px !important;
+    margin-bottom: 2px !important;
 }
-.ctrl-lbl { font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: #A1A8B8 !important; }
-.ctrl-readout {
-    font-size: 14.5px !important; font-weight: 600 !important; color: #F4F6F9 !important;
-    background: #0A0B10; border: 1px solid #232834; border-radius: 6px; padding: 2px 9px;
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    min-width: 0 !important;
+    width: auto !important;
+    flex: 1 1 auto !important;
 }
-.ctrl-readout small { font-size: 11.5px !important; color: #8A92A3 !important; margin-left: 3px !important; }
+section[data-testid="stSidebar"] div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stNumberInput"] {
+    margin: 0 !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="input"],
+section[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"] {
+    background-color: #0A0B10 !important;
+    border: 1px solid #2A3040 !important;
+    border-radius: 8px !important;
+    min-height: 44px !important;
+    box-shadow: none !important;
+    transition: border-color 0.15s ease;
+}
+section[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="input"]:focus-within,
+section[data-testid="stSidebar"] div[data-testid="stNumberInput"] div[data-baseweb="base-input"]:focus-within {
+    border-color: #60A5FA !important;
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22) !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stNumberInput"] input {
+    color: #F4F6F9 !important;
+    background: transparent !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    text-align: right !important;
+    padding: 6px 10px !important;
+    font-variant-numeric: tabular-nums !important;
+    min-height: 42px !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stNumberInput"] button {
+    display: none !important;
+}
 section[data-testid="stSidebar"] div[data-testid="stSlider"] { padding: 4px 4px 0 !important; }
 section[data-testid="stSidebar"] div[data-baseweb="slider"] div[role="slider"] {
-    width: 16px !important; height: 16px !important;
+    width: 18px !important; height: 18px !important;
     background-color: #F4F6F9 !important;
     border: 2px solid #2563EB !important;
     box-shadow: none !important;
@@ -506,14 +571,167 @@ section[data-testid="stSidebar"] .stButton > button:active {
 /* Kartu simulasi target & afirmasi */
 .sim-box { border-radius: 10px !important; }
 
-@media (max-width: 1120px) {
-    .page-id { min-width: 0; }
-    .tile-val { font-size: 20px !important; }
+/* Ringkasan cepat khusus mobile (tersembunyi di desktop) agar kontrol sidebar mudah ditemukan */
+.mobile-param-bar {
+    display: none;
+    background-color: #12141A;
+    border: 1px solid #242A36;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 0 0 14px;
+    gap: 6px;
 }
+.mobile-param-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.mobile-param-vals {
+    font-size: 13px;
+    font-weight: 600;
+    color: #F4F6F9;
+    font-variant-numeric: tabular-nums;
+}
+.mobile-param-hint {
+    font-size: 12px;
+    color: #A1A8B8;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Cegah horizontal overflow di seluruh viewport */
+.stApp, section[data-testid="stMain"] {
+    overflow-x: clip !important;
+    max-width: 100vw !important;
+}
+img, svg, canvas {
+    max-width: 100% !important;
+}
+div[data-testid="stExpander"] summary,
+div[data-testid="stDownloadButton"] > button,
+div[data-testid="stButton"] > button {
+    min-height: 44px !important;
+}
+
+/* Tombol buka sidebar lebih jelas & nyaman disentuh pada layar sentuh */
+[data-testid="stExpandSidebarButton"],
+[data-testid="collapsedControl"] button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    background-color: #14171F !important;
+    border: 1px solid #313644 !important;
+    border-radius: 10px !important;
+    color: #F4F6F9 !important;
+}
+
+/* Fluid heading scale */
+.page-title {
+    font-size: clamp(20px, 3.6vw, 27px) !important;
+    line-height: 1.22 !important;
+}
+
+/* State Tablet / Laptop Kecil (641px - 1024px) */
+@media (max-width: 1024px) {
+    .block-container {
+        padding-top: 3.75rem !important;
+    }
+    .page-header {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+    .page-id {
+        min-width: 0 !important;
+        width: 100% !important;
+        justify-self: stretch !important;
+        white-space: normal !important;
+    }
+    .tile-grid, .cal-grid, .stat-strip {
+        grid-template-columns: 1fr 1fr !important;
+    }
+    .tile-val { font-size: 20px !important; }
+    div[data-baseweb="tab-list"] {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 4px !important;
+    }
+    div[data-baseweb="tab-list"]::-webkit-scrollbar { display: none; }
+    button[data-baseweb="tab"] {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+    }
+}
+
+/* State Mobile Phone (<= 640px) */
 @media (max-width: 640px) {
-    .page-title { font-size: 22px !important; }
+    .block-container {
+        padding-top: 3.75rem !important;
+        padding-bottom: 2.5rem !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+    .mobile-param-bar {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    .page-header {
+        margin-bottom: 12px !important;
+        padding-bottom: 12px !important;
+    }
+    .page-sub { font-size: 13px !important; line-height: 1.45 !important; }
+    .page-id { padding: 10px 12px !important; border-radius: 10px !important; }
+    button[data-baseweb="tab"] {
+        padding: 10px 12px !important;
+        font-size: 13.5px !important;
+        min-height: 44px !important;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        padding: 14px !important;
+        border-radius: 12px !important;
+    }
+    .diag-hero {
+        padding: 16px !important;
+        border-radius: 14px !important;
+    }
+    .hero-top, .capsule-head {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 8px !important;
+    }
+    .hero-title { font-size: 18px !important; }
+    .tint-pill { white-space: normal !important; font-size: 12px !important; }
+    .tile-grid, .cal-grid, .stat-strip, .sim-grid, .rf-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+    .metric-tile {
+        min-height: 0 !important;
+        padding: 13px 14px !important;
+    }
     .tile-val { font-size: 19px !important; }
-    .metric-tile { min-height: 0; }
+    .capsule-bar-wrap { padding: 14px !important; }
+    .capsule-title, .capsule-status { font-size: 14px !important; }
+    .ruler-ticks { font-size: 11px !important; }
+    .who-table {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    .who-table th, .who-table td {
+        white-space: nowrap;
+        padding: 8px 10px !important;
+        font-size: 12.5px !important;
+    }
+    .clock {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        font-size: 12.5px !important;
+    }
 }
 """
 
@@ -2336,6 +2554,35 @@ with st.sidebar:
         '</div>',
         unsafe_allow_html=True,
     )
+    def _sidebar_param_control(label: str, unit: str, base_key: str, min_v: int, max_v: int) -> int:
+        c_lbl, c_num = st.columns([1.25, 0.95], gap="small", vertical_alignment="center")
+        with c_lbl:
+            st.markdown(
+                f'<div class="ctrl-lbl-wrap"><span class="ctrl-lbl">{label}</span>'
+                f'<span class="ctrl-unit-tag">{unit}</span></div>',
+                unsafe_allow_html=True,
+            )
+        with c_num:
+            st.number_input(
+                f"{label} ({unit})",
+                min_value=min_v,
+                max_value=max_v,
+                step=1,
+                key=f"{base_key}_num",
+                on_change=_sync_from_num,
+                args=(base_key,),
+                label_visibility="collapsed",
+            )
+        return int(st.slider(
+            f"{label} ({unit})",
+            min_v,
+            max_v,
+            key=f"{base_key}_sld",
+            on_change=_sync_from_sld,
+            args=(base_key,),
+            label_visibility="collapsed",
+        ))
+
     with st.container(border=True):
         gender = st.radio(
             "Jenis Kelamin",
@@ -2343,26 +2590,9 @@ with st.sidebar:
             horizontal=True,
             format_func=lambda x: "Laki-laki" if x == "Male" else "Perempuan",
         )
-        st.markdown(
-            f'<div class="ctrl-row"><span class="ctrl-lbl">Tinggi Badan</span>'
-            f'<span class="ctrl-readout">{st.session_state.inp_height}<small>cm</small></span></div>',
-            unsafe_allow_html=True,
-        )
-        height = st.slider("Tinggi Badan (cm)", 140, 200, key="inp_height", label_visibility="collapsed")
-
-        st.markdown(
-            f'<div class="ctrl-row"><span class="ctrl-lbl">Berat Badan</span>'
-            f'<span class="ctrl-readout">{st.session_state.inp_weight}<small>kg</small></span></div>',
-            unsafe_allow_html=True,
-        )
-        weight = st.slider("Berat Badan (kg)", 35, 165, key="inp_weight", label_visibility="collapsed")
-
-        st.markdown(
-            f'<div class="ctrl-row"><span class="ctrl-lbl">Target Berat</span>'
-            f'<span class="ctrl-readout">{st.session_state.inp_target}<small>kg</small></span></div>',
-            unsafe_allow_html=True,
-        )
-        target_w = st.slider("Target Berat Badan (kg)", 35, 165, key="inp_target", label_visibility="collapsed")
+        height = _sidebar_param_control("Tinggi Badan", "cm", "inp_height", 140, 200)
+        weight = _sidebar_param_control("Berat Badan", "kg", "inp_weight", 35, 165)
+        target_w = _sidebar_param_control("Target Berat", "kg", "inp_target", 35, 165)
 
     bmi_val=weight/(height/100)**2
     bi=bmi_index(bmi_val)
@@ -2420,7 +2650,7 @@ with st.sidebar:
         })
         st.toast("Pengukuran tersimpan ke riwayat")
 
-st.markdown("""
+st.markdown(f"""
 <div class="page-header">
 <div>
 <h1 class="page-title">Klasifikasi Indeks Massa Tubuh (IMT)</h1>
@@ -2431,6 +2661,13 @@ st.markdown("""
 <strong>Satrio Raja Nabil Rizky (23.11.5538)</strong>
 <span class="page-id-line">Pembimbing: Mulia Sulistiyono, S.Kom., M.Kom.</span>
 </div>
+</div>
+<div class="mobile-param-bar">
+<div class="mobile-param-top">
+<span class="mobile-param-vals">{"Laki-laki" if gender == "Male" else "Perempuan"} · {height} cm · {weight} kg · IMT {bmi_side_str}</span>
+<span class="status-tag tag-c{pred_main}">{LABEL_ID[pred_main]}</span>
+</div>
+<p class="mobile-param-hint">Ketuk tombol menu di kiri atas untuk mengetik atau menggeser parameter tubuh.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -2960,7 +3197,29 @@ with t5:
         )
         kc1, kc2 = st.columns([1, 1.6])
         with kc1:
-            usia_thn = st.slider("Usia (Tahun)", 15, 80, 22, key="cal_age")
+            age_c1, age_c2 = st.columns([1.15, 0.85], gap="small", vertical_alignment="center")
+            with age_c1:
+                st.markdown('<div class="ctrl-lbl-wrap"><span class="ctrl-lbl">Usia</span><span class="ctrl-unit-tag">tahun</span></div>', unsafe_allow_html=True)
+            with age_c2:
+                st.number_input(
+                    "Usia (Tahun)",
+                    min_value=15,
+                    max_value=80,
+                    step=1,
+                    key="cal_age_num",
+                    on_change=_sync_from_num,
+                    args=("cal_age",),
+                    label_visibility="collapsed",
+                )
+            usia_thn = int(st.slider(
+                "Usia (Tahun)",
+                15,
+                80,
+                key="cal_age_sld",
+                on_change=_sync_from_sld,
+                args=("cal_age",),
+                label_visibility="collapsed",
+            ))
         with kc2:
             PAL_OPTIONS = [
                 ("Sangat Jarang Olahraga / Sedenter (×1,20)", 1.20),
