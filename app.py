@@ -3222,17 +3222,21 @@ with t5:
             ))
         with kc2:
             PAL_OPTIONS = [
-                ("Sangat Jarang Olahraga / Sedenter (×1,20)", 1.20),
-                ("Aktivitas Ringan: Olahraga 1–3 hari/minggu (×1,375)", 1.375),
-                ("Aktivitas Sedang: Olahraga 3–5 hari/minggu (×1,55)", 1.55),
-                ("Aktivitas Berat: Olahraga 6–7 hari/minggu (×1,725)", 1.725),
+                ("Sangat Jarang / Sedenter: < 1 hari/mgg, < 30 mnt/mgg (< 0,5 jam/mgg · ×1,20)", 1.20),
+                ("Aktivitas Ringan: 1–3 hari/mgg, 30–45 mnt/sesi (~1–2,5 jam/mgg · ×1,375)", 1.375),
+                ("Aktivitas Sedang: 3–5 hari/mgg, 45–60 mnt/sesi (~2,5–5 jam/mgg · ×1,55)", 1.55),
+                ("Aktivitas Berat: 6–7 hari/mgg, 60–90 mnt/sesi (5–7+ jam/mgg · ×1,725)", 1.725),
             ]
             pal_choice = st.selectbox(
-                "Tingkat Aktivitas Fisik Harian",
+                "Tingkat Aktivitas Fisik Harian (Frekuensi & Durasi Minimal)",
                 options=range(len(PAL_OPTIONS)),
                 index=1,
                 format_func=lambda i: PAL_OPTIONS[i][0],
                 key="cal_pal",
+            )
+            st.caption(
+                "Acuan WHO (2020): minimal 150–300 menit/minggu (2,5–5 jam) intensitas sedang "
+                "atau 75–150 menit/minggu (1,25–2,5 jam) intensitas berat."
             )
             pal_factor = PAL_OPTIONS[pal_choice][1]
 
